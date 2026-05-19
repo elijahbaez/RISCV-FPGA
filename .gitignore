@@ -1,0 +1,46 @@
+# Simulation & build outputs
+sim/
+obj_dir/
+*.vcd
+*.fst
+*.ghw
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+!fw/*.hex
+
+# Vivado & xsim generated files
+.Xil/
+xsim.dir/
+clockInfo.txt
+tight_setup_hold_pins.txt
+vivado_featurestore.json
+vivado*.jou
+vivado*.log
+vivado*.str
+xsim*.jou
+xsim*.log
+xvlog*.log
+xvlog*.pb
+xelab*.log
+xelab*.pb
+*.wdb
+*.bit
+*.ltx
+*.hwdef
+*.xsa
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
