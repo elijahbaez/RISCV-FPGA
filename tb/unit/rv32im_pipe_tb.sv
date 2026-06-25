@@ -88,6 +88,10 @@ module rv32im_pipe_tb;
   logic [31:0] expected_magic = EXPECTED_MAGIC;
 
   initial begin
+`ifdef VERILATOR
+    $dumpfile("sim/unit/rv32im_pipe_tb.vcd");
+    $dumpvars(0, rv32im_pipe_tb);
+`endif
     void'($value$plusargs("HEX=%s", hex_file));
     void'($value$plusargs("MAGIC=%h", expected_magic));
     $readmemh(hex_file, u_iram.mem);

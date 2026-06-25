@@ -34,9 +34,9 @@ A **100 MHz 5-stage pipelined RISC-V (`RV32IM` + custom `CUSTOM-0` `mac4.s8` INT
 ![Vivado xsim UVM and SVA Regression](docs/images/uvm_xsim_regression.png)
 *Vivado `xsim` constrained-random UVM 1.2 scoreboard + `bind` SVA assertions achieving `100.00%` CPU/SPI functional coverage across 31,569 retired instructions.*
 
-### Verilator + GTKWave Pipeline Hazard Waveforms
-![Verilator GTKWave Pipeline Trace](docs/images/verilator_gtkwave.png)
-*Cycle-accurate Verilator simulation trace inspecting 5-stage forwarding (`FWD_EX_MEM`, `FWD_MEM_WB`), 1-cycle load-use stalls, and `mac4.s8` execution.*
+### Verilator + Surfer Pipeline Hazard Waveforms
+![Verilator Surfer Pipeline Trace](docs/images/verilator_surfer.png)
+*Cycle-accurate Verilator trace in Surfer inspecting 5-stage forwarding (`FWD_EX_MEM`, `FWD_MEM_WB`), 1-cycle load-use stalls, and `mac4.s8` execution.*
 
 ---
 

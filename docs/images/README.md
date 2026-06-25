@@ -8,5 +8,5 @@ Drop your captured photos and screenshots into this folder using the exact filen
    - Vivado Post-Route **Timing Summary** (`clk_sys WNS = +0.262 ns`, `clk_pix WNS = +27.163 ns`) and/or **Device / Utilization View** (`44/50 RAMB36E1`, `8/90 DSP48E1`).
 3. **`uvm_xsim_regression.png`**
    - Vivado `xsim` console / waveform showing the Phase 5 UVM + SVA `rv32_stress_test` summary (`100.00%` coverage, `0` mismatches).
-4. **`verilator_gtkwave.png`**
-   - GTKWave capture of `sim/unit/rv32i_core_tb.vcd` or pipeline forwarding / `mac4.s8` stall signals.
+4. **`verilator_surfer.png`**
+   - Surfer waveform capture of `sim/unit/rv32im_pipe_tb.vcd` showing pipeline forwarding, load-use stalls, and `mac4.s8` execution.

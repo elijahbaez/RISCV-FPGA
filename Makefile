@@ -121,7 +121,7 @@ sim-phase2: fw lint
 	$(RISCV_GCC) -march=rv32im -mabi=ilp32 -nostdlib -nostartfiles -Wl,-Ttext=0x00000000 -o $(SIM_DIR)/unit/rv32im_hazard_test.elf $(TB_DIR)/unit/rv32im_hazard_test.S
 	$(RISCV_OBJCOPY) -O binary $(SIM_DIR)/unit/rv32im_hazard_test.elf $(SIM_DIR)/unit/rv32im_hazard_test.bin
 	python3 scripts/bin2hex.py $(SIM_DIR)/unit/rv32im_hazard_test.bin $(SIM_DIR)/unit/rv32im_hazard_test.hex
-	$(VERILATOR) $(VERILATOR_FLAGS) -Mdir $(SIM_DIR)/unit/obj_pipe -o Vrv32im_pipe_tb $(PHASE2_CORE_RTL) $(TB_DIR)/unit/rv32im_pipe_tb.sv
+	$(VERILATOR) $(VERILATOR_FLAGS) --trace -Mdir $(SIM_DIR)/unit/obj_pipe -o Vrv32im_pipe_tb $(PHASE2_CORE_RTL) $(TB_DIR)/unit/rv32im_pipe_tb.sv
 	./$(SIM_DIR)/unit/obj_pipe/Vrv32im_pipe_tb
 	$(VERILATOR) $(VERILATOR_FLAGS) -Mdir $(SIM_DIR)/unit/obj_soc -o Vbasys3_top_tb $(SOC_RTL) $(TB_DIR)/unit/basys3_top_tb.sv
 	./$(SIM_DIR)/unit/obj_soc/Vbasys3_top_tb
@@ -133,7 +133,7 @@ sim-phase3: fw-phase3 lint
 	$(RISCV_GCC) -march=rv32im_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,-Ttext=0x00000000 -o $(SIM_DIR)/unit/mac4_csr_pipe_test.elf $(TB_DIR)/unit/mac4_csr_pipe_test.S
 	$(RISCV_OBJCOPY) -O binary $(SIM_DIR)/unit/mac4_csr_pipe_test.elf $(SIM_DIR)/unit/mac4_csr_pipe_test.bin
 	python3 scripts/bin2hex.py $(SIM_DIR)/unit/mac4_csr_pipe_test.bin $(SIM_DIR)/unit/mac4_csr_pipe_test.hex
-	$(VERILATOR) $(VERILATOR_FLAGS) -Mdir $(SIM_DIR)/unit/obj_pipe -o Vrv32im_pipe_tb $(PHASE2_CORE_RTL) $(TB_DIR)/unit/rv32im_pipe_tb.sv
+	$(VERILATOR) $(VERILATOR_FLAGS) --trace -Mdir $(SIM_DIR)/unit/obj_pipe -o Vrv32im_pipe_tb $(PHASE2_CORE_RTL) $(TB_DIR)/unit/rv32im_pipe_tb.sv
 	./$(SIM_DIR)/unit/obj_pipe/Vrv32im_pipe_tb +HEX=$(SIM_DIR)/unit/mac4_csr_pipe_test.hex +MAGIC=600DA151
 	$(VERILATOR) $(VERILATOR_FLAGS) -Mdir $(SIM_DIR)/unit/obj_p3_bench -o Vphase3_bench_tb $(SOC_RTL) $(TB_DIR)/unit/phase3_bench_tb.sv
 	./$(SIM_DIR)/unit/obj_p3_bench/Vphase3_bench_tb
