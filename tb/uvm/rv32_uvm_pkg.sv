@@ -56,7 +56,7 @@ package rv32_uvm_pkg;
     `uvm_component_utils(rv32_stress_test)
 
     rv32_env env;
-    int      num_prog_blocks = 16; // 16 * ~680 instrs = 10,800+ instructions total
+    int      num_prog_blocks = 22; // 22 * ~530 retired instrs = ~11,600+ retired instructions/seed
 
     function new(string name, uvm_component parent);
       super.new(name, parent);

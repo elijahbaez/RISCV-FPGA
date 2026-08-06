@@ -56,11 +56,11 @@ module vga_ctrl (
     end
   end
 
-  // Issue VRAM read for (h_next, v_next) so vram_rdata aligns with pipeline stage 1
-  wire next_visible = (h_next < 10'(H_VIS)) && (v_next < 10'(V_VIS));
-  wire [14:0] y_mul_40 = ({5'd0, v_next} << 5) + ({5'd0, v_next} << 3); // v_next * 40
-  assign vram_en   = next_visible;
-  assign vram_addr = y_mul_40 + {9'd0, h_next[9:4]}; // 16 pixels per 32-bit word
+  // Issue VRAM read for current (h_cnt_q, v_cnt_q) so vram_rdata aligns 1:1 with stage-1 pix_sel_d1_q
+  wire cur_visible = (h_cnt_q < 10'(H_VIS)) && (v_cnt_q < 10'(V_VIS));
+  wire [14:0] y_mul_40 = ({5'd0, v_cnt_q} << 5) + ({5'd0, v_cnt_q} << 3); // v_cnt_q * 40
+  assign vram_en   = cur_visible;
+  assign vram_addr = y_mul_40 + {9'd0, h_cnt_q[9:4]}; // 16 pixels per 32-bit word
 
   // Stage 1: Delay sync/blank/subpixel index by 1 clk_pix to align with BRAM read
   logic       de_d1_q, hsync_d1_q, vsync_d1_q;
@@ -73,7 +73,7 @@ module vga_ctrl (
       vsync_d1_q   <= 1'b1;
       pix_sel_d1_q <= 4'd0;
     end else begin
-      de_d1_q      <= (h_cnt_q < 10'(H_VIS)) && (v_cnt_q < 10'(V_VIS));
+      de_d1_q      <= cur_visible;
       hsync_d1_q   <= !((h_cnt_q >= 10'(H_VIS + H_FP)) &&
                         (h_cnt_q <  10'(H_VIS + H_FP + H_SYNC)));
       vsync_d1_q   <= !((v_cnt_q >= 10'(V_VIS + V_FP)) &&

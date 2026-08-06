@@ -33,6 +33,9 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
     super.new(name, parent);
     cpu_imp = new("cpu_imp", this);
     spi_imp = new("spi_imp", this);
+    for (int i = 0; i < 65536; i++) begin
+      spi_shadow[i] = 8'h00;
+    end
   endfunction
 
   function void reset_iss(input logic [31:0] prog[$]);
@@ -103,13 +106,13 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
         logic signed [31:0] jimm = $signed({ins[31], ins[19:12], ins[20], ins[30:21], 1'b0});
         exp_rf_we = 1'b1;
         rd_val    = iss_pc + 32'd4;
-        next_pc   = iss_pc + logic'(jimm);
+        next_pc   = iss_pc + 32'(jimm);
       end
       7'b1100111: begin // JALR
         logic signed [31:0] iimm = $signed(ins[31:20]);
         exp_rf_we = 1'b1;
         rd_val    = iss_pc + 32'd4;
-        next_pc   = (rs1_v + logic'(iimm)) & 32'hFFFF_FFFE;
+        next_pc   = (rs1_v + 32'(iimm)) & 32'hFFFF_FFFE;
       end
       7'b1100011: begin // BRANCH
         logic signed [31:0] bimm = $signed({ins[31], ins[7], ins[30:25], ins[11:8], 1'b0});
@@ -123,12 +126,12 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
           3'b111: take = (rs1_v >= rs2_v);
           default: take = 1'b0;
         endcase
-        if (take) next_pc = iss_pc + logic'(bimm);
+        if (take) next_pc = iss_pc + 32'(bimm);
       end
       7'b0000011: begin // LOAD
         logic signed [31:0] iimm = $signed(ins[31:20]);
         logic [15:0] a;
-        eff_addr  = rs1_v + logic'(iimm);
+        eff_addr  = rs1_v + 32'(iimm);
         a         = eff_addr[15:0];
         exp_rf_we = 1'b1;
         case (funct3)
@@ -143,7 +146,7 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
       7'b0100011: begin // STORE (shadow memory updated immediately by OBS_DMEM_WRITE or here)
         logic signed [31:0] simm = $signed({ins[31:25], ins[11:7]});
         logic [15:0] a;
-        eff_addr = rs1_v + logic'(simm);
+        eff_addr = rs1_v + 32'(simm);
         a        = eff_addr[15:0];
         case (funct3)
           3'b000: iss_dram[a] = rs2_v[7:0];
@@ -165,14 +168,14 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
         logic [4:0] shamt = ins[24:20];
         exp_rf_we = 1'b1;
         case (funct3)
-          3'b000: rd_val = rs1_v + logic'(iimm);
+          3'b000: rd_val = rs1_v + 32'(iimm);
           3'b010: rd_val = ($signed(rs1_v) < iimm) ? 32'd1 : 32'd0;
-          3'b011: rd_val = (rs1_v < logic'(iimm)) ? 32'd1 : 32'd0;
-          3'b100: rd_val = rs1_v ^ logic'(iimm);
-          3'b110: rd_val = rs1_v | logic'(iimm);
-          3'b111: rd_val = rs1_v & logic'(iimm);
+          3'b011: rd_val = (rs1_v < 32'(iimm)) ? 32'd1 : 32'd0;
+          3'b100: rd_val = rs1_v ^ 32'(iimm);
+          3'b110: rd_val = rs1_v | 32'(iimm);
+          3'b111: rd_val = rs1_v & 32'(iimm);
           3'b001: rd_val = rs1_v << shamt;
-          3'b101: rd_val = funct7[5] ? logic'($signed(rs1_v) >>> shamt) : (rs1_v >> shamt);
+          3'b101: rd_val = funct7[5] ? 32'($signed(rs1_v) >>> shamt) : (rs1_v >> shamt);
         endcase
       end
       7'b0110011: begin // OP-REG + RV32M
@@ -191,13 +194,13 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
             3'b100: begin // DIV
               if (rs2_v == 32'd0) rd_val = 32'hFFFF_FFFF;
               else if (rs1_v == 32'h8000_0000 && rs2_v == 32'hFFFF_FFFF) rd_val = 32'h8000_0000;
-              else rd_val = logic'($signed(rs1_v) / $signed(rs2_v));
+              else rd_val = 32'($signed(rs1_v) / $signed(rs2_v));
             end
             3'b101: rd_val = (rs2_v == 32'd0) ? 32'hFFFF_FFFF : (rs1_v / rs2_v); // DIVU
             3'b110: begin // REM
               if (rs2_v == 32'd0) rd_val = rs1_v;
               else if (rs1_v == 32'h8000_0000 && rs2_v == 32'hFFFF_FFFF) rd_val = 32'd0;
-              else rd_val = logic'($signed(rs1_v) % $signed(rs2_v));
+              else rd_val = 32'($signed(rs1_v) % $signed(rs2_v));
             end
             3'b111: rd_val = (rs2_v == 32'd0) ? rs1_v : (rs1_v % rs2_v); // REMU
           endcase
@@ -209,7 +212,7 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
             3'b010: rd_val = ($signed(rs1_v) < $signed(rs2_v)) ? 32'd1 : 32'd0;
             3'b011: rd_val = (rs1_v < rs2_v) ? 32'd1 : 32'd0;
             3'b100: rd_val = rs1_v ^ rs2_v;
-            3'b101: rd_val = funct7[5] ? logic'($signed(rs1_v) >>> shamt) : (rs1_v >> shamt);
+            3'b101: rd_val = funct7[5] ? 32'($signed(rs1_v) >>> shamt) : (rs1_v >> shamt);
             3'b110: rd_val = rs1_v | rs2_v;
             3'b111: rd_val = rs1_v & rs2_v;
           endcase
@@ -223,7 +226,7 @@ class rv32_golden_scoreboard extends uvm_scoreboard;
         p3  = int'($signed(rs1_v[31:24])) * int'($signed(rs2_v[31:24]));
         dot = p0 + p1 + p2 + p3;
         exp_rf_we = 1'b1;
-        rd_val    = rs3_v + logic'(dot);
+        rd_val    = rs3_v + 32'(dot);
       end
       7'b1110011: begin // SYSTEM (CSRRS or EBREAK)
         if (funct3 != 3'b000) begin

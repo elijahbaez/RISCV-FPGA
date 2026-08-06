@@ -51,9 +51,14 @@ try {
     Set-Content -Path $SimTcl -Value "run all`nquit"
 
     foreach ($seed in $Seeds) {
+        $LogFile = "xsim_seed_$seed.log"
         Write-Host "=== Running Phase 5 UVM Regression (Seed=$seed) ==="
-        & $XsimBat rv32_uvm_sim -sv_seed $seed -tclbatch $SimTcl
+        & $XsimBat rv32_uvm_sim -sv_seed $seed -tclbatch run_uvm.tcl -log $LogFile
         if ($LASTEXITCODE -ne 0) { throw "xsim UVM simulation failed on seed $seed" }
+        $logText = Get-Content $LogFile -Raw
+        if ($logText -match "FATAL_ERROR|UVM_ERROR\s*:\s*[1-9]|UVM_FATAL\s*:\s*[1-9]" -or $logText -notmatch "mismatches=0") {
+            throw "UVM regression failed or hit FATAL_ERROR on seed $seed (see $LogFile)"
+        }
     }
 }
 finally {

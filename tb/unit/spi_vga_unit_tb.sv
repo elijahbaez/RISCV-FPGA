@@ -207,14 +207,17 @@ module spi_vga_unit_tb;
     #80;
     spi_cs_n = 1'b1;
 
-    // 5. Write VRAM Bank 0 (y=0, word 0) and Bank 1 (y=410 -> 410*40 = 16400) and verify VGA scanout
+    // 5. Write VRAM Bank 0 (y=0 word 0 & word 1 boundary x=15/16) and Bank 1 (y=410)
     @(negedge clk_sys);
     vram_en_a    = 1'b1;
     vram_we_a    = 4'b1111;
-    vram_addr_a  = 15'd0;              // Bank 0: pixel 0 = 2'b01, pixel 1 = 2'b10, pixel 2 = 2'b11
+    vram_addr_a  = 15'd0;              // Bank 0 word 0: px0=01, px1=10, px2=11, px15=00
     vram_wdata_a = 32'h0000_0039;      // bits[5:0] = {11, 10, 01}
     @(negedge clk_sys);
-    vram_addr_a  = 15'd16400;          // Bank 1 (y=410, x=0): pixel 0 = 2'b11
+    vram_addr_a  = 15'd1;              // Bank 0 word 1: px16=10, px31=01 (must NOT bleed to px15!)
+    vram_wdata_a = 32'h4000_0002;
+    @(negedge clk_sys);
+    vram_addr_a  = 15'd16400;          // Bank 1 (y=410, x=0): px0 = 2'b11
     vram_wdata_a = 32'h0000_0003;
     @(negedge clk_sys);
     vram_en_a    = 1'b0;
@@ -237,6 +240,15 @@ module spi_vga_unit_tb;
         if ({vga_r, vga_g, vga_b} === 12'hFA1) saw_bank0_amber = 1'b1;
         if ({vga_r, vga_g, vga_b} === 12'h2E9 && u_vga.v_cnt_q < 10) saw_bank0_simd = 1'b1;
         if ({vga_r, vga_g, vga_b} === 12'h2E9 && u_vga.v_cnt_q >= 409) saw_bank1_simd = 1'b1;
+        // Verify x=15 (2-cycle output latency -> h_cnt_q==17 on y==0) is Navy BG (#012), not word1 px31 (#EEE)
+        if (u_vga.v_cnt_q == 0 && u_vga.h_cnt_q == 17) begin
+          assert ({vga_r, vga_g, vga_b} === 12'h012) else
+            $fatal(1, "VGA 16px word boundary bleed at x=15: got %h%h%h", vga_r, vga_g, vga_b);
+        end
+        if (u_vga.v_cnt_q == 0 && u_vga.h_cnt_q == 18) begin
+          assert ({vga_r, vga_g, vga_b} === 12'hFA1) else
+            $fatal(1, "VGA x=16 mismatch: expected #FA1, got %h%h%h", vga_r, vga_g, vga_b);
+        end
       end
 
       assert (hsync_low == 96 * 525) else

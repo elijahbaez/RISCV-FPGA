@@ -47,6 +47,7 @@ report_timing_summary -file $out_dir/post_route_timing.rpt
 report_cdc -details -file $out_dir/post_route_cdc.rpt
 report_drc -file $out_dir/post_route_drc.rpt
 
+write_checkpoint -force $out_dir/post_route.dcp
 write_bitstream -force $out_dir/basys3_top.bit
 
 puts "=== Vivado Phase 4 Build Complete: $out_dir/basys3_top.bit ==="
