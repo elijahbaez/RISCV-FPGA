@@ -11,7 +11,7 @@ A **100 MHz 5-stage pipelined RISC-V (`RV32IM` + custom `CUSTOM-0` `mac4.s8` INT
 | **ISA & AI Acceleration** | `RV32IM` + `Zicsr` (`mcycle`/`minstret`) + custom `mac4.s8` (`0x0B`) 4-way signed INT8 MAC on `DSP48E1` slices |
 | **INT8 MLP Speedup** | **`6.34x`** (`12,233` Scalar RV32IM cycles → `1,930` `mac4.s8` SIMD cycles, bit-exact parity) |
 | **RISC-V Compliance** | **`47 / 47` PASSED** (`39` RV32I + `8` RV32M suites matched against `qemu-system-riscv32`) |
-| **UVM + SVA DV (3 Seeds)** | **`35,008`** retired random instructions (`11,652–11,681`/seed), **`144`** SPI bursts, **`0` mismatches**, **`99.13%`** avg (`98.27%` CPU / `100.00%` SPI) coverage |
+| **UVM + SVA DV (3 Seeds)** | **`34,826`** retired random instructions (`11,525–11,652`/seed), **`144`** SPI bursts, **`0` mismatches**, **`99.13%`** avg (`98.27%` CPU / `100.00%` SPI) coverage |
 | **Vivado 2026.2 Timing** | `100.000 MHz` Core (`WNS = +0.262 ns`), `25.175 MHz` VGA (`WNS = +27.163 ns`), `0` failing endpoints |
 | **CDC & DRC Signoff** | **`0` CDC warnings** (`21/21` `ASYNC_REG` synchronized paths), **`0` DRC errors** |
 | **Artix-7 Utilization** | `3,139` LUTs (`15.09%`), `2,082` FFs (`5.00%`), `44 / 50` `RAMB36E1` (`88.00%`), `8 / 90` `DSP48E1` (`8.89%`) |
@@ -32,7 +32,7 @@ A **100 MHz 5-stage pipelined RISC-V (`RV32IM` + custom `CUSTOM-0` `mac4.s8` INT
 
 ### Phase 5 UVM + SVA Regression & Waveforms
 ![Vivado xsim UVM and SVA Regression](docs/images/uvm_xsim_regression.png)
-*Vivado `xsim` constrained-random UVM 1.2 scoreboard + `bind` SVA assertions achieving `98.27%` CPU / `100.00%` SPI coverage across 35,008 retired instructions (3 seeds).*
+*Vivado `xsim` constrained-random UVM 1.2 scoreboard + `bind` SVA assertions achieving `98.27%` CPU / `100.00%` SPI coverage across 34,826 retired instructions (3 seeds).*
 
 ### Verilator + Surfer Pipeline Hazard Waveforms
 ![Verilator Surfer Pipeline Trace](docs/images/verilator_surfer.png)
