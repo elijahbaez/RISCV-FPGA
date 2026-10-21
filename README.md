@@ -12,7 +12,7 @@ A **100 MHz 5-stage pipelined RISC-V (`RV32IM` + custom `CUSTOM-0` `mac4.s8` INT
 | **INT8 MLP Speedup** | **`6.34x`** (`12,233` Scalar RV32IM cycles → `1,930` `mac4.s8` SIMD cycles, bit-exact parity) |
 | **RISC-V Compliance** | **`47 / 47` PASSED** (`39` RV32I + `8` RV32M suites matched against `qemu-system-riscv32`) |
 | **UVM + SVA DV (3 Seeds)** | **`34,826`** retired random instructions (`11,525–11,652`/seed), **`144`** SPI bursts, **`0` mismatches**, **`99.13%`** avg (`98.27%` CPU / `100.00%` SPI) coverage |
-| **Vivado 2026.2 Timing** | `100.000 MHz` Core (`WNS = +0.262 ns`), `25.175 MHz` VGA (`WNS = +27.163 ns`), `0` failing endpoints |
+| **Vivado 2026.2 Timing** | `100.000 MHz` Core (`WNS = +0.390 ns`), `25.175 MHz` VGA (`WNS = +30.917 ns`), `0` failing endpoints |
 | **CDC & DRC Signoff** | **`0` CDC warnings** (`21/21` `ASYNC_REG` synchronized paths), **`0` DRC errors** |
 | **Artix-7 Utilization** | `3,139` LUTs (`15.09%`), `2,082` FFs (`5.00%`), `44 / 50` `RAMB36E1` (`88.00%`), `8 / 90` `DSP48E1` (`8.89%`) |
 
@@ -28,7 +28,7 @@ A **100 MHz 5-stage pipelined RISC-V (`RV32IM` + custom `CUSTOM-0` `mac4.s8` INT
 
 ### Vivado Implementation, Timing & Resource Utilization
 ![Vivado Post-Route Timing and Device View](docs/images/vivado_implementation_timing.png)
-*Post-route 100 MHz system clock (`WNS = +0.262 ns`) and 25.175 MHz VGA pixel clock (`WNS = +27.163 ns`) timing closure on `xc7a35tcpg236-1`.*
+*Post-route 100 MHz system clock (`WNS = +0.390 ns`) and 25.175 MHz VGA pixel clock (`WNS = +30.917 ns`) timing closure on `xc7a35tcpg236-1`.*
 
 ### Phase 5 UVM + SVA Regression & Waveforms
 ![Vivado xsim UVM and SVA Regression](docs/images/uvm_xsim_regression.png)

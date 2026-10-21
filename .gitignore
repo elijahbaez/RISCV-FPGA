@@ -42,5 +42,6 @@ xelab*.pb
 # OS / Editor
 .DS_Store
 Thumbs.db
+desktop.ini
 *.swp
 *.swo
